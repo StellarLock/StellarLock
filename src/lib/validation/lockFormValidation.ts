@@ -33,6 +33,55 @@ function parseAmount(amount: string): number | null {
   return n
 }
 
+const MIN_LOCK_DURATION_SECONDS = 86_400; // 24 hours
+const MAX_LOCK_DURATION_SECONDS = 315_360_000; // 10 years
+
+function validateLockDuration(unlockAtMs: number): { isValid: boolean; issue?: FieldValidationIssue } {
+  const now = Date.now()
+  const durationMs = unlockAtMs - now
+  const durationSeconds = Math.floor(durationMs / 1000)
+
+  if (durationSeconds < MIN_LOCK_DURATION_SECONDS) {
+    return {
+      isValid: false,
+      issue: {
+        field: "unlockDate",
+        message: "Lock duration must be at least 24 hours.",
+        guidance: "Choose a date at least 24 hours in the future.",
+      },
+    }
+  }
+
+  if (durationSeconds > MAX_LOCK_DURATION_SECONDS) {
+    return {
+      isValid: false,
+      issue: {
+        field: "unlockDate",
+        message: "Lock duration cannot exceed 10 years.",
+        guidance: "Choose a date within 10 years from now.",
+      },
+    }
+  }
+
+  return { isValid: true }
+}
+
+function validateVestingEnd(
+  unlockAtMs: number,
+  vestingEndSeconds?: number,
+): FieldValidationIssue | undefined {
+  if (vestingEndSeconds == null) return undefined
+  const unlockAtSeconds = Math.floor(unlockAtMs / 1000)
+  if (vestingEndSeconds <= unlockAtSeconds) {
+    return {
+      field: "unlockDate",
+      message: "Vesting must end after the unlock date.",
+      guidance: "Choose a vesting end date later than the unlock date so tokens release gradually.",
+    }
+  }
+  return undefined
+}
+
 export function validateTokenLockForm(params: {
   tokenAddress: string
   amount: string
@@ -41,6 +90,9 @@ export function validateTokenLockForm(params: {
   unlockDate: string
   multiMode: boolean
   splitBeneficiaries: SplitBeneficiary[]
+  /** Vesting end in unix seconds; when vesting is active it must fall after the
+   * unlock date so tokens release gradually instead of vesting 100% at unlock. */
+  vestingEndSeconds?: number
   allowance?: number | null
 }): LockFormValidationResult {
   const issues: FieldValidationIssue[] = []
@@ -83,6 +135,11 @@ export function validateTokenLockForm(params: {
       message: "Unlock date must be in the future.",
       guidance: "Choose a date after today (the unlock date cannot be in the past).",
     })
+  }
+
+  if (params.unlockDate && Number.isFinite(unlockAtMs) && mustBeFuture(unlockAtMs)) {
+    const vestingIssue = validateVestingEnd(unlockAtMs, params.vestingEndSeconds)
+    if (vestingIssue) issues.push(vestingIssue)
   }
 
   if (params.multiMode) {
@@ -135,6 +192,9 @@ export function validateLpLockForm(params: {
   amount: string
   unlockDate: string
   walletAddress: string | null
+  /** Vesting end in unix seconds; when vesting is active it must fall after the
+   * unlock date so tokens release gradually instead of vesting 100% at unlock. */
+  vestingEndSeconds?: number
   allowance?: number | null
 }): LockFormValidationResult {
   const issues: FieldValidationIssue[] = []
@@ -196,6 +256,11 @@ export function validateLpLockForm(params: {
       message: "Unlock date must be in the future.",
       guidance: "Choose a date after today.",
     })
+  }
+
+  if (params.unlockDate && Number.isFinite(unlockAtMs) && mustBeFuture(unlockAtMs)) {
+    const vestingIssue = validateVestingEnd(unlockAtMs, params.vestingEndSeconds)
+    if (vestingIssue) issues.push(vestingIssue)
   }
 
   const allowance = params.allowance
