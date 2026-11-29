@@ -18,7 +18,7 @@ export interface FieldValidationIssue {
   guidance?: string
 }
 
-interface LockFormValidationResult {
+export interface LockFormValidationResult {
   isValid: boolean
   issues: FieldValidationIssue[]
 }
@@ -135,11 +135,6 @@ export function validateTokenLockForm(params: {
       message: "Unlock date must be in the future.",
       guidance: "Choose a date after today (the unlock date cannot be in the past).",
     })
-  } else {
-    const durationCheck = validateLockDuration(unlockAtMs)
-    if (!durationCheck.isValid && durationCheck.issue) {
-      issues.push(durationCheck.issue)
-    }
   }
 
   if (params.unlockDate && Number.isFinite(unlockAtMs) && mustBeFuture(unlockAtMs)) {
@@ -236,23 +231,6 @@ export function validateLpLockForm(params: {
     })
   }
 
-  if (tokenATrimmed && tokenBTrimmed && tokenATrimmed === tokenBTrimmed) {
-    const identicalTokensMessage = "Token A and Token B must be different."
-    const identicalTokensGuidance = "Enter two different Stellar token contract ids."
-    issues.push(
-      {
-        field: "tokenA",
-        message: identicalTokensMessage,
-        guidance: identicalTokensGuidance,
-      },
-      {
-        field: "tokenB",
-        message: identicalTokensMessage,
-        guidance: identicalTokensGuidance,
-      },
-    )
-  }
-
   const beneficiaryValid = isValidStellarAddress(wallet)
   if (!beneficiaryValid) {
     issues.push({
@@ -278,11 +256,6 @@ export function validateLpLockForm(params: {
       message: "Unlock date must be in the future.",
       guidance: "Choose a date after today.",
     })
-  } else {
-    const durationCheck = validateLockDuration(unlockAtMs)
-    if (!durationCheck.isValid && durationCheck.issue) {
-      issues.push(durationCheck.issue)
-    }
   }
 
   if (params.unlockDate && Number.isFinite(unlockAtMs) && mustBeFuture(unlockAtMs)) {
