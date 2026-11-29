@@ -327,6 +327,10 @@ impl LpLocker {
     ) -> Result<u64, ContractError> {
         creator.require_auth();
 
+        if beneficiary == env.current_contract_address() {
+            return Err(ContractError::InvalidBeneficiary);
+        }
+
         if amount <= 0 {
             return Err(ContractError::AmountMustBePositive);
         }
@@ -501,8 +505,14 @@ impl LpLocker {
     pub fn extend(env: Env, id: u64, new_unlock_at: u64) -> Result<(), ContractError> {
         enter_guard(&env)?;
         let result = (|| {
+            require_not_paused(&env)?;
+
+            if new_beneficiary == env.current_contract_address() {
+                return Err(ContractError::InvalidBeneficiary);
+            }
+
             let mut lock = load_lock(&env, id)?;
-            lock.creator.require_auth();
+            lock.beneficiary.require_auth();
 
             if lock.withdrawn {
                 return Err(ContractError::AlreadyWithdrawn);
@@ -649,6 +659,12 @@ impl LpLocker {
         vesting: Option<Vesting>,
     ) -> Result<u64, ContractError> {
         creator.require_auth();
+
+        for (beneficiary, _) in beneficiaries.iter() {
+            if *beneficiary == env.current_contract_address() {
+                return Err(ContractError::InvalidBeneficiary);
+            }
+        }
 
         if total_amount <= 0 {
             return Err(ContractError::AmountMustBePositive);
