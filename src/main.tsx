@@ -11,6 +11,8 @@ import { AnnouncerProvider } from "@/hooks/useAnnouncer"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { initErrorTracking } from "@/lib/sentry"
 import { initWebVitals } from "@/lib/web-vitals"
+import { initAnalytics } from "@/lib/analytics"
+import { rearmAllReminders } from "@/hooks/useNotifications"
 import "@/index.css"
 
 if ("serviceWorker" in navigator) {
@@ -21,6 +23,7 @@ if ("serviceWorker" in navigator) {
   })
 }
 initErrorTracking()
+initAnalytics()
 void initWebVitals()
 
 createRoot(document.getElementById("root")!).render(
