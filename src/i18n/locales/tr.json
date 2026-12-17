@@ -486,5 +486,167 @@
     "title": "Bir şeyler ters gitti",
     "message": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
     "tryAgain": "Tekrar deneyin"
+  },
+  "lockStatus": {
+    "locked": "Kilitli",
+    "unlockable": "Kilidi açılabilir",
+    "withdrawn": "Çekildi",
+    "withdrawnArchived": "Çekildi (arşivlendi)"
+  },
+  "lockCreated": {
+    "title": "Kilit Oluşturuldu | StellarLock",
+    "description": "Kilidiniz Stellar üzerinde başarıyla oluşturuldu.",
+    "heading": "Kilit Oluşturuldu!",
+    "subheading": "Tokenlarınız artık zincir üzerinde kilitlendi.",
+    "vestingActive": "Hakediş takvimi aktif.",
+    "lockSummary": "Kilit Özeti",
+    "lockId": "Kilit ID",
+    "copyLockId": "Kilit ID'sini kopyala",
+    "type": "Tür",
+    "lpLock": "LP Kilidi",
+    "tokenLock": "Token Kilidi",
+    "token": "Token",
+    "amount": "Miktar",
+    "beneficiary": "Yararlanıcı",
+    "creator": "Oluşturan",
+    "unlockDate": "Kilit açma tarihi",
+    "vesting": "Hakediş",
+    "vestingEnabled": "Doğrusal hakediş etkin",
+    "createdAt": "Oluşturulma tarihi",
+    "transactionDetails": "İşlem Ayrıntıları",
+    "txHash": "TX Hash",
+    "copyTxHash": "İşlem hash'ini kopyala",
+    "viewTxStellarExpert": "İşlemi Stellar Expert'te görüntüle",
+    "network": "Ağ",
+    "shareTitle": "Bu kilidi paylaş",
+    "copyShareLink": "Paylaşım bağlantısını kopyala",
+    "viewLockDetail": "Kilit Ayrıntılarını Görüntüle",
+    "createAnother": "Yeni Kilit Oluştur",
+    "copied": "{{label}} kopyalandı!"
+  },
+  "txProgress": {
+    "simulating": "İşlem simüle ediliyor…",
+    "signing": "Lütfen cüzdanınızda imzalayın…",
+    "submitting": "Ağa gönderiliyor…",
+    "confirming": "Onay bekleniyor…"
+  },
+  "wizard": {
+    "title": "Kilit Sihirbazı",
+    "stepOf": "Adım {{current}} / {{total}}",
+    "back": "Geri",
+    "next": "İleri",
+    "cancel": "İptal",
+    "review": "İncele",
+    "confirm": "Kilidi onayla",
+    "stepType": {
+      "title": "Kilit türünü seçin",
+      "desc": "Bir token tahsisini veya bir LP pozisyonunu kilitleyin."
+    },
+    "stepDetails": {
+      "title": "Ayrıntıları girin",
+      "desc": "Kilitlenecek varlığı, miktarı ve kilit açma koşullarını belirtin."
+    },
+    "stepBeneficiaries": {
+      "title": "Yararlanıcılar",
+      "desc": "Kilit açıldığında tokenleri kimin çekebileceğini seçin."
+    },
+    "stepReview": {
+      "title": "İncele ve onayla",
+      "desc": "Göndermeden önce kilit ayrıntılarını doğrulayın."
+    },
+    "summary": {
+      "title": "Özet",
+      "type": "Tür",
+      "token": "Token",
+      "amount": "Miktar",
+      "unlockDate": "Kilit açma tarihi",
+      "beneficiaries": "Yararlanıcılar",
+      "vesting": "Hakediş"
+    },
+    "validation": {
+      "selectType": "Devam etmek için bir kilit türü seçin.",
+      "enterDetails": "Devam etmek için tüm gerekli ayrıntıları girin.",
+      "addBeneficiary": "Devam etmek için en az bir yararlanıcı ekleyin.",
+      "reviewBeforeConfirm": "Onaylamadan önce lütfen ayrıntıları inceleyin."
+    }
+  },
+  "onboardingTour": {
+    "ariaLabel": "StellarLock tanıtım turu",
+    "close": "Turu kapat"
+  },
+  "rpcStatus": {
+    "unreachable": "Stellar ağına ulaşılamıyor. Bazı özellikler kullanılamayabilir…",
+    "slow": "Yavaş ağ bağlantısı. Yanıtlar normalden uzun sürebilir."
+  },
+  "qrCode": {
+    "shareLockViaQr": "Kilidi QR kod ile paylaş",
+    "closeModal": "QR kod penceresini kapat",
+    "copyUrl": "URL'yi panoya kopyala",
+    "downloadPng": "QR kodunu PNG olarak indir"
+  },
+  "keyboardShortcuts": {
+    "title": "Klavye kısayolları",
+    "close": "Kapat"
+  },
+  "health": {
+    "monitoring": "İzleme",
+    "systemHealth": "Sistem sağlığı",
+    "noData": "Henüz görüntülenecek sağlık verisi yok."
+  },
+  "verifiedBadge": {
+    "verifiedTitle": "Doğrulanmış token — StellarLock topluluk izin listesinde yer alıyor",
+    "unverifiedTitle": "Doğrulanmamış token — topluluk izin listesinde değil. Dikkatli ilerleyin."
+  },
+  "addressBook": {
+    "title": "Adres Defteri",
+    "close": "Adres defterini kapat",
+    "searchPlaceholder": "Adres ara…",
+    "export": "Adres defterini dışa aktar",
+    "import": "Adres defterini içe aktar",
+    "add": "Adres ekle",
+    "label": "Etiket",
+    "stellarAddress": "Stellar Adresi",
+    "address": "Adres"
+  },
+  "tokenLockList": {
+    "amount": "Miktar",
+    "beneficiary": "Yararlanıcı",
+    "unlockDate": "Kilit açma tarihi",
+    "unlocksIn": "Açılma süresi",
+    "status": "Durum",
+    "noLocks": "Bu token için kilit bulunamadı"
+  },
+  "notificationCenter": {
+    "title": "Bildirimler",
+    "markAllAsRead": "Tümünü okundu olarak işaretle",
+    "clearAll": "Tümünü temizle",
+    "empty": "Henüz bildirim yok"
+  },
+  "confirmLockModal": {
+    "review": "İmzalamadan önce ayrıntıları inceleyin.",
+    "invalidUnlockDate": "Geçersiz kilit açma tarihi.",
+    "linearVestingEnabled": "Doğrusal hakediş etkin",
+    "insufficientBalance": "Yetersiz bakiye.",
+    "approvalRequired": "Onay gerekli"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "addressBook": "Adres Defteri",
+    "newAddress": "Yeni Adres",
+    "notificationPreferences": "Bildirim Tercihleri",
+    "label": "Etiket",
+    "stellarAddress": "Stellar Adresi",
+    "address": "Adres",
+    "actions": "İşlemler",
+    "exportJson": "JSON olarak dışa aktar",
+    "importJson": "JSON'dan içe aktar",
+    "searchPlaceholder": "Etiket veya adrese göre ara…"
+  },
+  "breadcrumb": {
+    "ariaLabel": "Gezinme yolu"
+  },
+  "lockTable": {
+    "select": "Seç",
+    "actions": "İşlemler"
   }
 }
