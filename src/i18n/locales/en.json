@@ -143,7 +143,40 @@
     "noLocksCreatedDesc": "Create your first lock to prove your tokens or liquidity are secured.",
     "noBeneficiary": "No locks where you're the beneficiary",
     "noBeneficiaryDesc": "Locks created for you by others will appear here.",
-    "createLock": "Create a Lock"
+    "createLock": "Create a Lock",
+    "bulkActions": {
+      "selectAll": "Select all",
+      "clearSelection": "Clear selection",
+      "selectedCount": "{{count}} selected",
+      "withdrawSelected": "Withdraw selected",
+      "extendSelected": "Extend selected",
+      "exitSelection": "Exit selection mode"
+    },
+    "bulkConfirm": {
+      "withdrawTitle": "Withdraw {{count}} locks?",
+      "withdrawDesc": "This will submit a withdrawal for each selected lock that is ready to withdraw.",
+      "extendTitle": "Extend {{count}} locks?",
+      "extendDesc": "Choose a new unlock date to apply to all selected locks.",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "viewMode": "View mode",
+    "cardView": "Card view",
+    "tableView": "Table view",
+    "searchPlaceholder": "Search by token symbol or lock ID…",
+    "filterByStatus": "Filter by status",
+    "filterByType": "Filter by type",
+    "sortLocks": "Sort locks",
+    "allStatuses": "All statuses",
+    "statusLocked": "Locked",
+    "statusUnlockable": "Unlockable",
+    "statusWithdrawn": "Withdrawn",
+    "allTypes": "All types",
+    "typeToken": "Token",
+    "typeLp": "LP",
+    "sortUnlockDate": "Sort: Unlock date",
+    "sortAmount": "Sort: Amount",
+    "sortCreated": "Sort: Created"
   },
   "lockDetail": {
     "notFoundTitle": "Lock not found",

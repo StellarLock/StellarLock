@@ -143,7 +143,22 @@
     "noLocksCreatedDesc": "Crea tu primer bloqueo para demostrar que tus tokens o liquidez están asegurados.",
     "noBeneficiary": "No hay bloqueos donde seas el beneficiario",
     "noBeneficiaryDesc": "Los bloqueos creados para ti por otros aparecerán aquí.",
-    "createLock": "Crear un bloqueo"
+    "createLock": "Crear un bloqueo",
+    "bulkActions": "Acciones masivas",
+    "bulkConfirm": "¿Estás seguro de que deseas aplicar esta acción a {{count}} bloqueos seleccionados?",
+    "viewMode": "Modo de vista",
+    "cardView": "Vista de tarjetas",
+    "tableView": "Vista de tabla",
+    "searchPlaceholder": "Buscar por símbolo de token o ID de bloqueo…",
+    "filterByStatus": "Filtrar por estado",
+    "filterByType": "Filtrar por tipo",
+    "allStatuses": "Todos los estados",
+    "allTypes": "Todos los tipos",
+    "typeToken": "Token",
+    "typeLp": "LP",
+    "sortUnlockDate": "Ordenar: Fecha de desbloqueo",
+    "sortAmount": "Ordenar: Cantidad",
+    "sortCreated": "Ordenar: Creado"
   },
   "lockDetail": {
     "notFoundTitle": "Bloqueo no encontrado",

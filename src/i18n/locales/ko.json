@@ -143,7 +143,37 @@
     "noLocksCreatedDesc": "첫 번째 잠금을 생성하여 토큰이나 유동성이 안전함을 증명하세요.",
     "noBeneficiary": "수혜자인 잠금이 없습니다",
     "noBeneficiaryDesc": "다른 사람이 당신을 위해 생성한 잠금이 여기에 표시됩니다.",
-    "createLock": "잠금 생성"
+    "createLock": "잠금 생성",
+    "bulkActions": {
+      "select": "선택",
+      "selectAll": "모두 선택",
+      "clearSelection": "선택 해제",
+      "selectedCount": "{{count}}개 선택됨",
+      "extendSelected": "선택 항목 연장",
+      "withdrawSelected": "선택 항목 인출",
+      "transferSelected": "선택 항목 이전"
+    },
+    "bulkConfirm": {
+      "title": "일괄 작업 확인",
+      "extendMessage": "선택한 잠금 {{count}}개를 {{date}}까지 연장하시겠습니까?",
+      "withdrawMessage": "선택한 잠금 {{count}}개에서 토큰을 인출하시겠습니까?",
+      "transferMessage": "선택한 잠금 {{count}}개의 수혜자를 {{address}}로 이전하시겠습니까?",
+      "confirm": "확인",
+      "cancel": "취소"
+    },
+    "viewMode": "보기 모드",
+    "cardView": "카드 보기",
+    "tableView": "테이블 보기",
+    "searchPlaceholder": "토큰 심볼 또는 잠금 ID로 검색…",
+    "filterByStatus": "상태별 필터",
+    "filterByType": "유형별 필터",
+    "allStatuses": "모든 상태",
+    "allTypes": "모든 유형",
+    "typeToken": "토큰",
+    "typeLp": "LP",
+    "sortUnlockDate": "정렬: 잠금 해제 날짜",
+    "sortAmount": "정렬: 수량",
+    "sortCreated": "정렬: 생성일"
   },
   "lockDetail": {
     "notFoundTitle": "잠금을 찾을 수 없음",
