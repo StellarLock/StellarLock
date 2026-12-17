@@ -4,7 +4,7 @@ import { Coins, Droplets, ArrowLeft, ArrowRight, Check } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/Button"
 import { Card } from "@/components/ui/Card"
-import { cn, formatDate } from "@/lib/utils"
+import { cn, formatDate, formatUnits } from "@/lib/utils"
 import { Input, Label } from "@/components/ui/Input"
 import { useWallet } from "@/hooks/useWallet"
 import { useTokenBalanceSWR } from "@/hooks/useTokenBalanceSWR"
@@ -18,7 +18,8 @@ import { TxErrorAlert } from "@/components/ui/TxErrorAlert"
 import { TxProgressSteps } from "@/components/ui/TxProgressSteps"
 import type { TxPhase } from "@/lib/stellar"
 import { addNotification } from "@/hooks/useNotifications"
-import { validateTokenLockForm, validateLpLockForm } from "@/lib/validation/lockFormValidation"
+import { getOnChainTokenMeta } from "@/lib/token-metadata"
+import { useState, useEffect } from "react"
 
 type LockType = "token" | "lp"
 
@@ -141,7 +142,7 @@ export function LockCreationWizard() {
             tokenA: state.tokenA.trim(),
             tokenB: state.tokenB.trim(),
             amount: Number(state.amount),
-            beneficiary: state.beneficiary.trim() || address!,
+            beneficiary: address!,
             unlockAt: Math.floor(new Date(state.unlockDate).getTime() / 1000),
             metadata: {},
           },
@@ -161,7 +162,7 @@ export function LockCreationWizard() {
       clearState()
       void navigate("/app/locks")
     } catch (err) {
-      const structured = sanitizeError(err, state.lockType === "lp" ? "lp-locker" : "token-locker")
+      const structured = sanitizeError(err)
       setError(structured)
     } finally {
       setSubmitting(false)
@@ -176,33 +177,10 @@ export function LockCreationWizard() {
       : isValidStellarContractAddress(state.poolShareAddress.trim()) &&
         isValidStellarContractAddress(state.tokenA.trim()) &&
         isValidStellarContractAddress(state.tokenB.trim())
-  const step3Valid = (() => {
-    if (state.beneficiary.trim() !== "" && !isValidStellarAddress(state.beneficiary.trim())) {
-      return false
-    }
-    if (state.lockType === "token") {
-      const result = validateTokenLockForm({
-        tokenAddress: state.tokenAddress,
-        amount: state.amount,
-        beneficiary: state.beneficiary,
-        walletAddress: address ?? null,
-        unlockDate: state.unlockDate,
-        multiMode: false,
-        splitBeneficiaries: [],
-      })
-      return result.isValid
-    } else {
-      const result = validateLpLockForm({
-        poolShareAddress: state.poolShareAddress,
-        tokenA: state.tokenA,
-        tokenB: state.tokenB,
-        amount: state.amount,
-        unlockDate: state.unlockDate,
-        walletAddress: address ?? null,
-      })
-      return result.isValid
-    }
-  })()
+  const step3Valid =
+    Number(state.amount) > 0 &&
+    new Date(state.unlockDate).getTime() > Date.now() &&
+    (state.beneficiary.trim() === "" || isValidStellarAddress(state.beneficiary.trim()))
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
@@ -332,7 +310,12 @@ function Step2({
     ? state.tokenAddress.trim()
     : undefined
   const { balance: balanceStroops } = useTokenBalanceSWR(validTokenAddress, address ?? null)
-  const balance = balanceStroops !== null ? Number(balanceStroops) / 1e7 : null
+  const [tokenDecimals, setTokenDecimals] = useState<number>(7)
+  useEffect(() => {
+    if (!validTokenAddress) { setTokenDecimals(7); return }
+    void getOnChainTokenMeta(validTokenAddress).then((m) => setTokenDecimals(m?.decimals ?? 7))
+  }, [validTokenAddress])
+  const balance = balanceStroops !== null ? Number(formatUnits(balanceStroops, tokenDecimals)) : null
 
   return (
     <div>
@@ -477,7 +460,6 @@ function Step3({
 function Step4({ state, t }: { state: WizardState; t: (key: string) => string }) {
   const { address } = useWallet()
   const effectiveBeneficiary = state.beneficiary.trim() || address || ""
-
   return (
     <div>
       <h2 className="mb-4 text-lg font-semibold">{t("wizard.step4.heading")}</h2>
