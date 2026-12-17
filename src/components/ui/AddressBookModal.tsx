@@ -1,12 +1,11 @@
-import { useRef } from "react"
+import { useState, useRef } from "react"
 import { useModalFocusTrap } from "@/lib/modalFocusTrap"
 import { BookUser, Plus, Pencil, Trash2, Check, X, Download, Upload, Search } from "lucide-react"
 import { Button } from "@/components/ui/Button"
 import { Input, Label } from "@/components/ui/Input"
 import { shortAddress } from "@/lib/utils"
 import { isValidStellarAddress } from "@/lib/stellar-address"
-import { type AddressBookEntry } from "@/hooks/useAddressBook"
-import { useAddressBookUI } from "@/hooks/useAddressBookUI"
+import { useAddressBook, type AddressBookEntry } from "@/hooks/useAddressBook"
 import { createPortal } from "react-dom"
 
 interface AddressBookModalProps {
@@ -16,12 +15,87 @@ interface AddressBookModalProps {
 }
 
 export function AddressBookModal({ onSelect, onClose }: AddressBookModalProps) {
-  const ui = useAddressBookUI()
+  const book = useAddressBook()
+  const [search, setSearch] = useState("")
+  const [editId, setEditId] = useState<string | null>(null)
+  const [editLabel, setEditLabel] = useState("")
+  const [editAddress, setEditAddress] = useState("")
+  const [addMode, setAddMode] = useState(false)
+  const [newLabel, setNewLabel] = useState("")
+  const [newAddress, setNewAddress] = useState("")
+  const [error, setError] = useState<string | null>(null)
+  const [importError, setImportError] = useState<string | null>(null)
   const importRef = useRef<HTMLInputElement>(null)
   const firstFocusRef = useRef<HTMLButtonElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
   useModalFocusTrap({ active: true, containerRef, initialFocusRef: firstFocusRef, onEscape: onClose })
+
+  const filtered = book.entries.filter(
+    (e) =>
+      e.label.toLowerCase().includes(search.toLowerCase()) || e.address.toLowerCase().includes(search.toLowerCase()),
+  )
+
+  function handleAdd() {
+    setError(null)
+    if (!newLabel.trim()) return setError("Label is required.")
+    if (!isValidStellarAddress(newAddress.trim())) return setError("Invalid Stellar address.")
+    book.add(newLabel, newAddress)
+    setNewLabel("")
+    setNewAddress("")
+    setAddMode(false)
+  }
+
+  function handleEditSave() {
+    if (!editId) return
+    setError(null)
+    if (!editLabel.trim()) return setError("Label is required.")
+    if (!isValidStellarAddress(editAddress.trim())) return setError("Invalid Stellar address.")
+    book.update(editId, editLabel, editAddress)
+    setEditId(null)
+  }
+
+  function handleEditStart(entry: AddressBookEntry) {
+    setEditId(entry.id)
+    setEditLabel(entry.label)
+    setEditAddress(entry.address)
+    setError(null)
+    setAddMode(false)
+  }
+
+  function handleExport() {
+    const json = book.exportJson()
+    const blob = new Blob([json], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "stellarlock-address-book.json"
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
+    setImportError(null)
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      const text = ev.target?.result as string
+      const result = book.importJson(text)
+      if (result.errors > 0 && result.imported === 0) {
+        setImportError("Import failed: no valid entries found.")
+      } else if (result.errors > 0 && result.imported > 0) {
+        setImportError(
+          `Imported ${result.imported} ${result.imported === 1 ? "address" : "addresses"}, skipped ${result.errors} invalid ${result.errors === 1 ? "entry" : "entries"}.`,
+        )
+      } else if (result.imported > 0) {
+        setImportError(null)
+      }
+    }
+    reader.readAsText(file)
+    // Reset so the same file can be re-imported
+    e.target.value = ""
+  }
 
   const modal = (
     <div
@@ -38,7 +112,7 @@ export function AddressBookModal({ onSelect, onClose }: AddressBookModalProps) {
             <BookUser className="h-5 w-5 text-primary" />
             <h2 className="text-lg font-semibold">Address Book</h2>
             <span className="ms-1 rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
-              {ui.allEntries.length}
+              {book.entries.length}
             </span>
           </div>
           <button
@@ -58,12 +132,12 @@ export function AddressBookModal({ onSelect, onClose }: AddressBookModalProps) {
             <input
               type="search"
               placeholder="Search addresses…"
-              value={ui.search}
-              onChange={(e) => ui.setSearch(e.target.value)}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               className="h-9 w-full rounded-md border border-border bg-background ps-9 pe-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
-          <Button variant="outline" size="sm" onClick={ui.handleExport} title="Export address book">
+          <Button variant="outline" size="sm" onClick={handleExport} title="Export address book">
             <Download className="h-4 w-4" />
           </Button>
           <Button variant="outline" size="sm" onClick={() => importRef.current?.click()} title="Import address book">
@@ -74,11 +148,15 @@ export function AddressBookModal({ onSelect, onClose }: AddressBookModalProps) {
             type="file"
             accept=".json,application/json"
             className="hidden"
-            onChange={ui.handleImportFile}
+            onChange={handleImportFile}
           />
           <Button
             size="sm"
-            onClick={ui.toggleAddMode}
+            onClick={() => {
+              setAddMode((v) => !v)
+              setEditId(null)
+              setError(null)
+            }}
             title="Add address"
           >
             <Plus className="h-4 w-4" />
@@ -86,12 +164,12 @@ export function AddressBookModal({ onSelect, onClose }: AddressBookModalProps) {
           </Button>
         </div>
 
-        {ui.importError && (
-          <p className="mx-6 mb-2 rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">{ui.importError}</p>
+        {importError && (
+          <p className="mx-6 mb-2 rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">{importError}</p>
         )}
 
         {/* Add form */}
-        {ui.addMode && (
+        {addMode && (
           <div className="mx-6 mb-3 rounded-lg border border-border bg-secondary/30 p-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
@@ -99,8 +177,8 @@ export function AddressBookModal({ onSelect, onClose }: AddressBookModalProps) {
                 <Input
                   id="ab-new-label"
                   placeholder="e.g. Team Wallet"
-                  value={ui.newLabel}
-                  onChange={(e) => ui.setNewLabel(e.target.value)}
+                  value={newLabel}
+                  onChange={(e) => setNewLabel(e.target.value)}
                   autoFocus
                 />
               </div>
@@ -109,24 +187,27 @@ export function AddressBookModal({ onSelect, onClose }: AddressBookModalProps) {
                 <Input
                   id="ab-new-address"
                   placeholder="G… or C…"
-                  value={ui.newAddress}
-                  onChange={(e) => ui.setNewAddress(e.target.value)}
+                  value={newAddress}
+                  onChange={(e) => setNewAddress(e.target.value)}
                   className={
-                    ui.newAddress && !isValidStellarAddress(ui.newAddress) ? "border-destructive focus:ring-destructive" : ""
+                    newAddress && !isValidStellarAddress(newAddress) ? "border-destructive focus:ring-destructive" : ""
                   }
                 />
               </div>
             </div>
-            {ui.error && <p className="mt-2 text-xs text-destructive">{ui.error}</p>}
+            {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
             <div className="mt-3 flex justify-end gap-2">
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={ui.handleAddCancel}
+                onClick={() => {
+                  setAddMode(false)
+                  setError(null)
+                }}
               >
                 Cancel
               </Button>
-              <Button size="sm" onClick={ui.handleAdd}>
+              <Button size="sm" onClick={handleAdd}>
                 <Check className="h-4 w-4" />
                 Save
               </Button>
@@ -136,24 +217,24 @@ export function AddressBookModal({ onSelect, onClose }: AddressBookModalProps) {
 
         {/* Entry list */}
         <div className="max-h-80 overflow-y-auto px-6 pb-6">
-          {ui.filtered.length === 0 ? (
+          {filtered.length === 0 ? (
             <div className="py-10 text-center text-sm text-muted-foreground">
-              {ui.allEntries.length === 0
+              {book.entries.length === 0
                 ? "No saved addresses yet. Click Add to save your first address."
                 : "No addresses match your search."}
             </div>
           ) : (
             <ul className="divide-y divide-border">
-              {ui.filtered.map((entry) => (
+              {filtered.map((entry) => (
                 <li key={entry.id} className="py-3">
-                  {ui.editId === entry.id ? (
+                  {editId === entry.id ? (
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
                         <Label htmlFor={`ab-edit-label-${entry.id}`}>Label</Label>
                         <Input
                           id={`ab-edit-label-${entry.id}`}
-                          value={ui.editLabel}
-                          onChange={(e) => ui.setEditLabel(e.target.value)}
+                          value={editLabel}
+                          onChange={(e) => setEditLabel(e.target.value)}
                           autoFocus
                         />
                       </div>
@@ -161,21 +242,21 @@ export function AddressBookModal({ onSelect, onClose }: AddressBookModalProps) {
                         <Label htmlFor={`ab-edit-addr-${entry.id}`}>Address</Label>
                         <Input
                           id={`ab-edit-addr-${entry.id}`}
-                          value={ui.editAddress}
-                          onChange={(e) => ui.setEditAddress(e.target.value)}
+                          value={editAddress}
+                          onChange={(e) => setEditAddress(e.target.value)}
                           className={
-                            ui.editAddress && !isValidStellarAddress(ui.editAddress)
+                            editAddress && !isValidStellarAddress(editAddress)
                               ? "border-destructive focus:ring-destructive"
                               : ""
                           }
                         />
                       </div>
-                      {ui.error && <p className="col-span-2 text-xs text-destructive">{ui.error}</p>}
+                      {error && <p className="col-span-2 text-xs text-destructive">{error}</p>}
                       <div className="col-span-2 flex justify-end gap-2">
-                        <Button variant="ghost" size="sm" onClick={ui.handleEditCancel}>
+                        <Button variant="ghost" size="sm" onClick={() => setEditId(null)}>
                           Cancel
                         </Button>
-                        <Button size="sm" onClick={ui.handleEditSave}>
+                        <Button size="sm" onClick={handleEditSave}>
                           <Check className="h-4 w-4" />
                           Save
                         </Button>
@@ -201,14 +282,14 @@ export function AddressBookModal({ onSelect, onClose }: AddressBookModalProps) {
                           </Button>
                         )}
                         <button
-                          onClick={() => ui.handleEditStart(entry)}
+                          onClick={() => handleEditStart(entry)}
                           aria-label={`Edit ${entry.label}`}
                           className="rounded p-1 text-muted-foreground transition-colors hover:text-foreground"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button
-                          onClick={() => ui.remove(entry.id)}
+                          onClick={() => book.remove(entry.id)}
                           aria-label={`Delete ${entry.label}`}
                           className="rounded p-1 text-muted-foreground transition-colors hover:text-destructive"
                         >

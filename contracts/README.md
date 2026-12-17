@@ -20,13 +20,10 @@ Locks SEP-41 tokens with an optional linear vesting schedule.
 - Only the beneficiary can withdraw, only after `unlock_at`
 - Only the creator can extend
 - Tokens are held by the contract until withdrawal
-
-**Split locks** (`create_split_lock`)
-- Lock one token amount, split across 2–10 beneficiaries via basis-point shares (must sum to 10 000)
-- Each beneficiary receives an independent `Lock` sub-lock with their proportional amount; integer-division remainder goes to the last beneficiary (see [ADR-010](../docs/adr/ADR-010-split-lock-allocation.md))
-- An optional vesting schedule applies uniformly to every sub-lock in the group
-- The returned `group_id` is also the lock id of the first sub-lock; use `get_split_group` to enumerate all sub-lock ids
-- Storage layout additions: `SplitGroup(u64)` — split group record by group_id; `SplitByCreator(Address)` — index of split group ids per creator
+- With a vesting schedule, `vesting.end` must be after `unlock_at`. A schedule
+  ending at or before `unlock_at` vests 100 % at the unlock date (plain cliff
+  behaviour) and is rejected, so a gradual-release vesting window always exists
+  after the lock matures.
 
 ### `lp-locker`
 
@@ -48,10 +45,13 @@ Locks LP pool share tokens from Aquarius or Soroswap with optional linear vestin
 - Without a vesting schedule, the full amount is released at `unlock_at`
 - With a vesting schedule, each withdrawal releases only the linearly vested
   portion since the last claim; the lock stays open until fully released
+- `vesting.end` must be after `unlock_at`; a schedule ending at or before
+  `unlock_at` vests 100 % at the unlock date (plain cliff behaviour) and is
+  rejected.
 
 **Split locks** (`create_split_lock`)
 - Transfer one pool-share token amount, split across 2–10 beneficiaries via basis-point shares (must sum to 10 000)
-- Each beneficiary receives an independent `LpLock` sub-lock with their proportional amount; integer-division remainder goes to the last beneficiary (see [ADR-010](../docs/adr/ADR-010-split-lock-allocation.md))
+- Each beneficiary receives an independent `LpLock` sub-lock with their proportional amount
 - An optional vesting schedule applies uniformly to every sub-lock in the group
 - The returned `group_id` is also the lock id of the first sub-lock; use `get_split_group` to enumerate all sub-lock ids
 - TVL is counted once (total amount) and global lock count increments by the number of sub-locks

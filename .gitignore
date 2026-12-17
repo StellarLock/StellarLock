@@ -16,15 +16,15 @@ dist/
 # TypeScript incremental build cache
 *.tsbuildinfo
 
-# Test coverage reports
-coverage/
-.nyc_output/
-
 # Vitest cache and snapshots
 .vitest-cache/
 **/__snapshots__/
 src/test/__snapshots__/
 *.snap
+
+# Vitest coverage
+coverage/
+.nyc_output/
 
 # Rust / Soroban build artifacts
 contracts/target/
@@ -47,6 +47,9 @@ test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
+
+# Playwright visual snapshot directories
+e2e/**/*-snapshots/
 
 # Scratch / debug output files
 err_output.txt
@@ -82,24 +85,3 @@ yarn-error.log*
 
 # Misc leftover root-level scratch files
 README.me
-1}
-
-# Vitest UI output
-vitest-ui/
-
-# Type-check cache
-*.tsc-out
-
-# Local env overrides
-.env.*.local
-
-# Mac extended attributes
-__MACOSX/
-
-# Turborepo / nx cache
-.turbo/
-.nx/
-
-# Temporary test output
-tmp/
-.tmp/

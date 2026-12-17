@@ -20,8 +20,11 @@ export interface VestingSchedule {
   start: number
   /** Unix ms when fully vested. */
   end: number
-  /** Amount already released to the beneficiary. */
-  released: number
+  /**
+   * Amount already released to the beneficiary, in base units (bigint).
+   * Use `formatUnits(released, token.decimals)` for display.
+   */
+  released: bigint
 }
 
 /** Optional contextual metadata attached at lock creation. Immutable after creation. */
@@ -52,8 +55,13 @@ export interface Lock {
   /** Address that can withdraw once unlocked. */
   beneficiary: string
 
-  /** Total locked amount (token units, not stroops). */
-  amount: number
+  /**
+   * Total locked amount in base units (integer, token-decimals-scaled).
+   * Use `formatUnits(lock.amount, lock.token.decimals)` for display.
+   * Previously this was a JS number (whole tokens); it is now a bigint to
+   * prevent precision loss for large or high-decimal tokens (#1064).
+   */
+  amount: bigint
   /** Approx USD value at lock time, for display. */
   usdValue: number
 
@@ -71,10 +79,32 @@ export interface Lock {
   metadata?: LockMetadata
 }
 
+/** One share within a split lock. */
+export interface SplitAllocation {
+  beneficiary: string
+  /** Basis points (0–10 000). All allocations in a split lock sum to 10 000. */
+  shareBps: number
+  lockId: string
+}
+
+/** A split lock groups multiple individual locks created in one transaction. */
+export interface SplitLock {
+  groupId: string
+  token: TokenMeta
+  /** Total amount in base units (bigint, token-decimals-scaled). */
+  totalAmount: bigint
+  creator: string
+  unlockAt: number
+  createdAt: number
+  allocations: SplitAllocation[]
+  vesting?: VestingSchedule
+}
+
 /** Aggregate stats for a single token's explorer page. */
 export interface TokenLockSummary {
   token: TokenMeta
-  totalLocked: number
+  /** Total locked in base units (bigint, token-decimals-scaled). */
+  totalLocked: bigint
   totalUsdValue: number
   activeLocks: number
   /** Earliest upcoming unlock across all active locks. */

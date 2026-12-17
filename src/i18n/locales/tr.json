@@ -10,9 +10,7 @@
     "dismiss": "Kapat",
     "you": "Sen",
     "stellar": "Stellar",
-    "skipToContent": "Ana içeriğe geç",
-    "pause": "Duraklat",
-    "resume": "Devam et"
+    "skipToContent": "Ana içeriğe geç"
   },
   "nav": {
     "createLock": "Kilit Oluştur",
@@ -166,7 +164,6 @@
     "extendLock": "Kilidi uzat",
     "newUnlockDate": "Yeni kilit açma tarihi",
     "extendHint": "Mevcut kilit açma tarihinden sonra olmalıdır. Kilitler yalnızca uzatılabilir, asla kısaltılamaz.",
-    "extendDateMustBeAfter": "Mevcut kilit açma tarihinden ({{date}}) sonra olmalıdır.",
     "confirmExtension": "Uzatmayı onayla",
     "transferBeneficiary": "Lehdarı devret",
     "newBeneficiary": "Yeni lehdar adresi",
@@ -195,14 +192,7 @@
     "allLocks": "Tüm kilitler ({{count}})",
     "noLocksTitle": "Kilit bulunamadı",
     "noLocksDesc": "<1>{{query}}</1> için herhangi bir kilit bulamadık. Token sembolünü veya sözleşme adresini kontrol edin veya bu token için ilk kilidi oluşturun.",
-    "createLock": "Kilit oluştur",
-    "badge": {
-      "title": "StellarLock'ta kilitli",
-      "summary": "{{count}} aktif kilit · {{value}} güvence altında",
-      "summary_other": "{{count}} aktif kilit · {{value}} güvence altında",
-      "copyUrl": "Paylaşım bağlantısını kopyala",
-      "copyBadge": "README rozetini kopyala"
-    }
+    "createLock": "Kilit oluştur"
   },
   "discover": {
     "title": "Kilitleri Keşfet",
@@ -423,16 +413,6 @@
       "message": "Cüzdanınız yanlış ağa bağlı.",
       "recovery": "Freighter ayarlarında doğru ağa geçin."
     },
-    "lockDurationTooShort": {
-      "title": "Kilit Süresi Çok Kısa",
-      "message": "Kilit açma tarihi şu anki zamana çok yakın. Minimum kilit süresi gereklidir.",
-      "recovery": "En az 24 saat sonrası için bir kilit açma tarihi seçin."
-    },
-    "extensionLimitExceeded": {
-      "title": "Uzatma Sınırı Aşıldı",
-      "message": "Bu kilit, izin verilen maksimum sayıda zaten uzatıldı.",
-      "recovery": "Bu kilit için başka uzatma yapılamaz."
-    },
     "unlockTooSoon": {
       "title": "Uzatma Çok Kısa",
       "message": "Yeni kilit açma tarihi, bir uzatma sayılabilmesi için mevcut tarihten yeterince ileride olmalıdır.",
@@ -477,21 +457,6 @@
       "title": "Identical Tokens",
       "message": "Token A and Token B must be different addresses.",
       "recovery": "Choose two distinct token addresses for your LP pair."
-    },
-    "notInitialized": {
-      "title": "Sözleşme Başlatılmadı",
-      "message": "Sözleşme henüz bir yönetici ile başlatılmadı.",
-      "recovery": "Dağıtımı başlatmak için sözleşme operatörüyle iletişime geçin."
-    },
-    "lockNotFound": {
-      "title": "Kilit Bulunamadı",
-      "message": "Bu kilit ID'siyle eşleşen bir kilit kaydı bulunamadı.",
-      "recovery": "Kilit ID'sini ve sözleşme adresini doğrulayıp tekrar deneyin."
-    },
-    "contractPaused": {
-      "title": "Sözleşme Duraklatıldı",
-      "message": "Sözleşme, bakım veya acil durum nedeniyle yönetici tarafından duraklatıldı.",
-      "recovery": "İşlemler yeniden başladığında lütfen tekrar deneyin."
     }
   },
   "analytics": {
@@ -531,47 +496,5 @@
     "title": "Bir şeyler ters gitti",
     "message": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
     "tryAgain": "Tekrar deneyin"
-  },
-  "lockStatus": {
-    "locked": "Kilitli",
-    "unlockable": "Kilidi açılabilir",
-    "withdrawn": "Çekildi"
-  },
-  "lockCreated": {
-    "title": "Kilit Oluşturuldu | StellarLock",
-    "description": "Kilidiniz Stellar üzerinde başarıyla oluşturuldu.",
-    "heading": "Kilit Oluşturuldu!",
-    "subheading": "Tokenleriniz artık zincir üzerinde kilitli.",
-    "vestingActive": "Bir hak ediş (vesting) takvimi aktif.",
-    "lockSummary": "Kilit Özeti",
-    "lockId": "Kilit ID",
-    "copyLockId": "Kilit ID'sini kopyala",
-    "type": "Tür",
-    "lpLock": "LP Kilidi",
-    "tokenLock": "Token Kilidi",
-    "token": "Token",
-    "amount": "Miktar",
-    "beneficiary": "Lehtar",
-    "creator": "Oluşturan",
-    "unlockDate": "Kilit açılış tarihi",
-    "vesting": "Hak ediş",
-    "vestingEnabled": "Doğrusal hak ediş etkin",
-    "createdAt": "Oluşturulma zamanı",
-    "transactionDetails": "İşlem Ayrıntıları",
-    "txHash": "TX Hash",
-    "copyTxHash": "İşlem hash'ini kopyala",
-    "viewTxStellarExpert": "İşlemi Stellar Expert'te görüntüle",
-    "network": "Ağ",
-    "shareTitle": "Bu kilidi paylaş",
-    "copyShareLink": "Paylaşım bağlantısını kopyala",
-    "viewLockDetail": "Kilit Ayrıntısını Görüntüle",
-    "createAnother": "Bir Tane Daha Oluştur",
-    "copied": "{{label}} kopyalandı!"
-  },
-  "txProgress": {
-    "simulating": "İşlem simüle ediliyor…",
-    "signing": "Lütfen cüzdanınızda imzalayın…",
-    "submitting": "Ağa gönderiliyor…",
-    "confirming": "Onay bekleniyor…"
   }
 }

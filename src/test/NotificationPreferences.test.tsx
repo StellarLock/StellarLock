@@ -68,10 +68,7 @@ describe("NotificationPreferences", () => {
     const reminderCheckbox = screen.getByRole("checkbox", { name: /Unlock Reminder/ })
     await user.click(reminderCheckbox)
 
-    const stored = JSON.parse(localStorage.getItem("stellarlock:notification_prefs") ?? "{}") as Record<
-      string,
-      NotificationPrefs
-    >
+    const stored = JSON.parse(localStorage.getItem("stellarlock:notification_prefs") ?? "{}")
     expect(stored["99"].types.unlock_reminder).toBe(false)
   })
 

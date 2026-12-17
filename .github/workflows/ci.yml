@@ -6,15 +6,10 @@ on:
   pull_request:
     branches: [ "main" ]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   commitlint:
     name: Commit Message Lint
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     # Conventional commit messages are what the changelog is generated from,
     # so they have to be enforced for that output to be meaningful.
     if: github.event_name == 'pull_request'
@@ -34,16 +29,6 @@ jobs:
         with:
           node-version: '22'
 
-      # Mirrors the caching pattern used in the frontend job so pnpm install
-      # does not re-download the full store on every PR (#757).
-      - name: Cache pnpm store
-        uses: actions/cache@v4
-        with:
-          path: ~/.local/share/pnpm/store
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -57,7 +42,6 @@ jobs:
   frontend:
     name: Frontend Checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -102,7 +86,6 @@ jobs:
   e2e:
     name: End-to-End and Visual Regression
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -117,23 +100,8 @@ jobs:
         with:
           node-version: '22'
 
-      # Mirrors the caching pattern used in the frontend job so pnpm install
-      # does not re-download the full store on every PR (#757).
-      - name: Cache pnpm store
-        uses: actions/cache@v4
-        with:
-          path: ~/.local/share/pnpm/store
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      # env.ts validates required VITE_* vars at app bootstrap, so both the
-      # build and the Playwright webServer's `pnpm dev` need them present.
-      - name: Set up environment
-        run: cp .env.testnet .env
 
       - name: Build Vite App
         run: pnpm build
@@ -163,7 +131,6 @@ jobs:
   contracts:
     name: Smart Contract Checks
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     defaults:
       run:
         working-directory: ./contracts

@@ -2,6 +2,7 @@ import { Address, nativeToScVal, xdr } from "@stellar/stellar-sdk"
 import type { Dex, Lock, LockMetadata } from "@/types/lock"
 import { CONTRACTS, simulateCall, submitCall, submitCallWithHash, type TxPhase } from "@/lib/stellar"
 import { getOnChainTokenMeta } from "@/lib/token-metadata"
+import { parseUnits } from "@/lib/utils"
 
 export interface CreateLpLockArgs {
   poolShareAddress: string
@@ -27,7 +28,7 @@ export interface CreateLpLockArgs {
  * @param tokenAddress - Contract address of the pool-share/LP token to approve.
  * @param owner - Address granting the allowance (the wallet that will create the lock).
  * @param spender - Address allowed to spend the allowance — normally the lp-locker contract id.
- * @param amount - Human-readable amount to approve (converted to the token's smallest unit using its real on-chain decimals).
+ * @param amount - Human-readable amount to approve (converted to stroops using 7 decimals).
  * @param sourceAddress - Address submitting the transaction; must equal `owner` for `require_auth` to pass.
  * @param signTransaction - Callback that signs the built transaction XDR and returns signed XDR.
  * @returns Resolves with no value once the approval transaction is confirmed.
@@ -43,14 +44,9 @@ export async function submitTokenApproval(
   sourceAddress: string,
   signTransaction: (xdr: string) => Promise<{ signedTxXdr: string }>,
 ): Promise<void> {
-  // Issue #740: was hardcoded to 7 decimals regardless of the LP/pool-share
-  // token's real decimals(), breaking the approve-then-lock flow for any
-  // token that isn't 7 decimals. This is a duplicate of stellar.ts's
-  // submitTokenApproval, kept separate here because the two are exercised
-  // by test suites that mock @/lib/stellar and @/lib/lp-locker independently
-  // of each other; both copies now fetch and use the real decimals.
-  const { decimals } = await getOnChainTokenMeta(tokenAddress)
-  const amountStroops = BigInt(Math.round(amount * 10 ** decimals))
+  const meta = await getOnChainTokenMeta(tokenAddress)
+  const decimals = meta?.decimals ?? 7
+  const amountStroops = parseUnits(String(amount), decimals)
   const expirationLedger = 0
 
   const scArgs: xdr.ScVal[] = [
@@ -132,7 +128,6 @@ function toLpLock(raw: Record<string, unknown>, meta?: LpMeta): Lock {
   const tokenASymbol = meta?.tokenASymbol ?? tokenA.slice(0, 4)
   const tokenBSymbol = meta?.tokenBSymbol ?? tokenB.slice(0, 4)
   const poolDecimals = meta?.poolDecimals ?? 7
-  const multiplier = 10 ** poolDecimals
 
   return {
     id: String(raw.id),
@@ -148,7 +143,8 @@ function toLpLock(raw: Record<string, unknown>, meta?: LpMeta): Lock {
     poolPair: [tokenA, tokenB],
     creator: raw.creator as string,
     beneficiary: raw.beneficiary as string,
-    amount: Number(raw.amount) / multiplier,
+    // Store raw base-unit bigint; display callers use formatUnits(amount, token.decimals)
+    amount: BigInt(raw.amount as bigint | string | number),
     usdValue: 0,
     createdAt: Number(raw.created_at) * 1000,
     unlockAt: Number(raw.unlock_at) * 1000,
@@ -300,10 +296,10 @@ export async function createLpLock(
   signTransaction: (xdr: string) => Promise<{ signedTxXdr: string }>,
   onProgress?: (phase: TxPhase) => void,
 ): Promise<{ id: string; txHash: string }> {
-  // Issue #738: fetch the pool-share token's real decimals instead of hardcoding 7
-  const { decimals } = await getOnChainTokenMeta(args.poolShareAddress)
-  const amountStroops = BigInt(Math.round(args.amount * 10 ** decimals))
-
+  // Fetch pool-share token decimals for precision-safe encoding
+  const meta = await getOnChainTokenMeta(args.poolShareAddress)
+  const decimals = meta?.decimals ?? 7
+  const amountStroops = parseUnits(String(args.amount), decimals)
   const scArgs: xdr.ScVal[] = [
     addressArg(sourceAddress),
     addressArg(args.poolShareAddress),

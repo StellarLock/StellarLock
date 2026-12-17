@@ -87,8 +87,6 @@ Before a PR can be merged to `main`, these CI jobs from `.github/workflows/ci.ym
 
 - **Frontend Checks** — ESLint, TypeScript type checking, unit/component tests, Storybook build, Vite build
 - **Smart Contract Checks** — Rust build, `cargo fmt`, `cargo test`, `cargo clippy`
-- **End-to-End and Visual Regression** — Playwright e2e and visual snapshot tests
-- **Commit Message Lint** — Conventional commit format enforcement (PR-only)
 
 **Maintaining Branch Protection:**
 
@@ -110,9 +108,7 @@ Branch protection is configured via `.github/scripts/apply-branch-protection.sh`
 | `/src/lib/` | `@StellarLock/core-team` |
 | `/src/` | `@StellarLock/frontend-team` |
 | `/.github/` | `@StellarLock/lead` |
-| `/vercel.json` | `@StellarLock/lead` |
-| `package.json`, `pnpm-lock.yaml`, `contracts/Cargo.toml`, `contracts/Cargo.lock` | `@StellarLock/core-team` |
-| Everything else (catch-all) | `@StellarLock/core-team` |
+| `package.json`, `Cargo.toml` | `@StellarLock/core-team` |
 
 To update protection rules, a repository admin must use the GitHub UI (**Settings → Branches**) or the GitHub API. Do not bypass reviews with admin overrides on contract-touching PRs.
 

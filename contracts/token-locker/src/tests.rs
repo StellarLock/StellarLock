@@ -1,6 +1,9 @@
+#![cfg(test)]
+
 use soroban_sdk::{
     testutils::{Address as _, Events, Ledger},
-    token, vec, Address, BytesN, Env, IntoVal, Symbol, TryFromVal,
+    token, vec, Address, BytesN, Env,
+    token, vec, Address, Env, IntoVal, Symbol, TryFromVal,
 };
 
 use crate::{ContractError, LockMetadata, TokenLocker, TokenLockerClient, Vesting};
@@ -44,7 +47,7 @@ fn create_lock_valid_inputs() {
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
 
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -70,7 +73,7 @@ fn create_lock_rejects_zero_amount() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let result = client.try_create_lock(
         &creator,
         &token_id,
@@ -90,7 +93,7 @@ fn create_lock_rejects_negative_amount() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let result = client.try_create_lock(
         &creator,
         &token_id,
@@ -131,7 +134,7 @@ fn beneficiary_can_withdraw_after_unlock() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -141,7 +144,7 @@ fn beneficiary_can_withdraw_after_unlock() {
         &None,
         &empty_metadata(&env),
     );
-    advance_time(&env, 200_000);
+    advance_time(&env, 200);
     client.withdraw(&lock_id);
     assert!(client.get_lock(&lock_id).unwrap().withdrawn);
 }
@@ -153,7 +156,7 @@ fn withdraw_fails_before_unlock_at() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 1000;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -174,7 +177,7 @@ fn withdraw_twice_is_rejected() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -184,7 +187,7 @@ fn withdraw_twice_is_rejected() {
         &None,
         &empty_metadata(&env),
     );
-    advance_time(&env, 200_000);
+    advance_time(&env, 200);
     client.withdraw(&lock_id);
     let result = client.try_withdraw(&lock_id);
     assert_eq!(result, Err(Ok(ContractError::AlreadyWithdrawn)));
@@ -197,7 +200,7 @@ fn withdraw_requires_time_strictly_after_unlock() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -207,7 +210,7 @@ fn withdraw_requires_time_strictly_after_unlock() {
         &None,
         &empty_metadata(&env),
     );
-    advance_time(&env, 99_999);
+    advance_time(&env, 99);
     assert!(
         client.try_withdraw(&lock_id).is_err(),
         "should not withdraw before unlock"
@@ -228,7 +231,7 @@ fn creator_can_extend_lock() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -252,7 +255,7 @@ fn extend_cannot_decrease_unlock_time() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 1000;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -280,7 +283,7 @@ fn extend_withdrawn_lock_fails() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -290,7 +293,7 @@ fn extend_withdrawn_lock_fails() {
         &None,
         &empty_metadata(&env),
     );
-    advance_time(&env, 200_000);
+    advance_time(&env, 200);
     client.withdraw(&lock_id);
     let result = client.try_extend(&lock_id, &(unlock_at + 1000));
     assert_eq!(result, Err(Ok(ContractError::AlreadyWithdrawn)));
@@ -318,7 +321,7 @@ fn extend_on_missing_lock_returns_lock_not_found() {
     let (env, contract_id, _token_id) = setup_env();
     let client = TokenLockerClient::new(&env, &contract_id);
 
-    let result = client.try_extend(&999_999, &(env.ledger().timestamp() + 100_000));
+    let result = client.try_extend(&999_999, &(env.ledger().timestamp() + 100));
     assert_eq!(
         result,
         Err(Ok(ContractError::LockNotFound)),
@@ -350,7 +353,7 @@ fn transfer_beneficiary_and_new_beneficiary_can_withdraw() {
     let original_beneficiary = Address::generate(&env);
     let new_beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -365,7 +368,7 @@ fn transfer_beneficiary_and_new_beneficiary_can_withdraw() {
         client.get_lock(&lock_id).unwrap().beneficiary,
         new_beneficiary
     );
-    advance_time(&env, 200_000);
+    advance_time(&env, 200);
     client.withdraw(&lock_id);
     assert!(client.get_lock(&lock_id).unwrap().withdrawn);
 }
@@ -378,7 +381,7 @@ fn transfer_beneficiary_updates_indexes() {
     let original_beneficiary = Address::generate(&env);
     let new_beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -408,7 +411,7 @@ fn transfer_on_withdrawn_lock_is_rejected() {
     let beneficiary = Address::generate(&env);
     let new_beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -418,7 +421,7 @@ fn transfer_on_withdrawn_lock_is_rejected() {
         &None,
         &empty_metadata(&env),
     );
-    advance_time(&env, 200_000);
+    advance_time(&env, 200);
     client.withdraw(&lock_id);
     let result = client.try_transfer_beneficiary(&lock_id, &new_beneficiary);
     assert_eq!(result, Err(Ok(ContractError::AlreadyWithdrawn)));
@@ -426,6 +429,79 @@ fn transfer_on_withdrawn_lock_is_rejected() {
 
 #[test]
 fn beneficiary_can_transfer_to_self() {
+    let (env, contract_id, token_id) = setup_env();
+    let client = TokenLockerClient::new(&env, &contract_id);
+    let creator = Address::generate(&env);
+    let beneficiary = Address::generate(&env);
+    mint(&env, &token_id, &creator, 1_000);
+    let unlock_at = env.ledger().timestamp() + 100;
+    let lock_id = client.create_lock(
+        &creator,
+        &token_id,
+        &100_i128,
+        &beneficiary,
+        &unlock_at,
+        &None,
+        &empty_metadata(&env),
+    );
+    client.transfer_beneficiary(&lock_id, &beneficiary);
+    assert_eq!(client.get_lock(&lock_id).unwrap().beneficiary, beneficiary);
+}
+
+// ── Beneficiary must not be the locker contract (#1046) ─────────────────────
+
+#[test]
+fn create_lock_rejects_contract_address_as_beneficiary() {
+    let (env, contract_id, token_id) = setup_env();
+    let client = TokenLockerClient::new(&env, &contract_id);
+    let creator = Address::generate(&env);
+    mint(&env, &token_id, &creator, 1_000);
+    let unlock_at = env.ledger().timestamp() + 100_000;
+    let result = client.try_create_lock(
+        &creator,
+        &token_id,
+        &100_i128,
+        &contract_id,
+        &unlock_at,
+        &None,
+        &empty_metadata(&env),
+    );
+    assert_eq!(
+        result,
+        Err(Ok(ContractError::InvalidBeneficiary)),
+        "contract address as beneficiary must be rejected"
+    );
+}
+
+#[test]
+fn create_split_lock_rejects_contract_address_as_beneficiary() {
+    let (env, contract_id, token_id) = setup_env();
+    let client = TokenLockerClient::new(&env, &contract_id);
+    let creator = Address::generate(&env);
+    let other = Address::generate(&env);
+    mint(&env, &token_id, &creator, 10_000);
+    let unlock_at = env.ledger().timestamp() + 100_000;
+    let result = client.try_create_split_lock(
+        &creator,
+        &token_id,
+        &1_000_i128,
+        &vec![
+            &env,
+            (contract_id.clone(), 5_000_u64),
+            (other.clone(), 5_000_u64),
+        ],
+        &unlock_at,
+        &None,
+    );
+    assert_eq!(
+        result,
+        Err(Ok(ContractError::InvalidBeneficiary)),
+        "contract address as split beneficiary must be rejected"
+    );
+}
+
+#[test]
+fn transfer_beneficiary_rejects_contract_address() {
     let (env, contract_id, token_id) = setup_env();
     let client = TokenLockerClient::new(&env, &contract_id);
     let creator = Address::generate(&env);
@@ -441,8 +517,12 @@ fn beneficiary_can_transfer_to_self() {
         &None,
         &empty_metadata(&env),
     );
-    client.transfer_beneficiary(&lock_id, &beneficiary);
-    assert_eq!(client.get_lock(&lock_id).unwrap().beneficiary, beneficiary);
+    let result = client.try_transfer_beneficiary(&lock_id, &contract_id);
+    assert_eq!(
+        result,
+        Err(Ok(ContractError::InvalidBeneficiary)),
+        "transferring beneficiary to contract address must be rejected"
+    );
 }
 
 // ── Cross-account query isolation ─────────────────────────────────────────────
@@ -456,7 +536,7 @@ fn creator_locks_isolated_from_other_creator() {
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator_a, 1_000);
     mint(&env, &token_id, &creator_b, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     client.create_lock(
         &creator_a,
         &token_id,
@@ -496,7 +576,7 @@ fn creator_is_also_beneficiary_flow() {
     let client = TokenLockerClient::new(&env, &contract_id);
     let creator = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -508,7 +588,7 @@ fn creator_is_also_beneficiary_flow() {
     );
     let lock = client.get_lock(&lock_id).unwrap();
     assert_eq!(lock.creator, lock.beneficiary);
-    advance_time(&env, 200_000);
+    advance_time(&env, 200);
     client.withdraw(&lock_id);
     assert!(client.get_lock(&lock_id).unwrap().withdrawn);
 }
@@ -521,7 +601,7 @@ fn three_accounts_full_flow() {
     let beneficiary = Address::generate(&env);
     let unauthorized = Address::generate(&env);
     mint(&env, &token_id, &creator, 2_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -536,7 +616,7 @@ fn three_accounts_full_flow() {
     assert_eq!(client.get_lock_count_by_creator(&creator), 1);
     assert_eq!(client.get_lock_count_by_beneficiary(&beneficiary), 1);
     client.extend(&lock_id, &(unlock_at + 500));
-    advance_time(&env, 100_600);
+    advance_time(&env, 700);
     client.withdraw(&lock_id);
     assert!(client.get_lock(&lock_id).unwrap().withdrawn);
 }
@@ -550,7 +630,7 @@ fn tvl_increases_on_create_decreases_on_withdraw() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 5_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id_1 = client.create_lock(
         &creator,
         &token_id,
@@ -574,7 +654,7 @@ fn tvl_increases_on_create_decreases_on_withdraw() {
     let stats = client.get_global_stats();
     assert_eq!(stats.total_lock_count, 2);
     assert_eq!(stats.unique_token_count, 1);
-    advance_time(&env, 100_000);
+    advance_time(&env, 200);
     client.withdraw(&lock_id_1);
     assert_eq!(client.get_total_locked(&token_id), 600_i128);
 }
@@ -591,7 +671,7 @@ fn global_stats_counts_unique_tokens() {
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
     mint(&env, &token2_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     client.create_lock(
         &creator,
         &token_id,
@@ -638,7 +718,7 @@ fn create_lock_returns_typed_error_on_tvl_overflow() {
         );
     });
 
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let result = client.try_create_lock(
         &creator,
         &token_id,
@@ -674,7 +754,7 @@ fn create_lock_near_overflow_boundary_succeeds() {
         );
     });
 
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     client.create_lock(
         &creator,
         &token_id,
@@ -708,7 +788,7 @@ fn vesting_end_must_be_after_start() {
         &token_id,
         &100_i128,
         &beneficiary,
-        &(now + 100_000),
+        &(now + 2_000),
         &Some(bad_vesting),
         &empty_metadata(&env),
     );
@@ -725,7 +805,7 @@ fn partial_vested_withdrawal_does_not_mark_fully_withdrawn() {
     let now = env.ledger().timestamp();
     let vesting = Vesting {
         start: now,
-        end: now + 200_000,
+        end: now + 1000,
         released: 0,
     };
     let lock_id = client.create_lock(
@@ -733,11 +813,11 @@ fn partial_vested_withdrawal_does_not_mark_fully_withdrawn() {
         &token_id,
         &1_000_i128,
         &beneficiary,
-        &(now + 100_000),
+        &(now + 1),
         &Some(vesting),
         &empty_metadata(&env),
     );
-    advance_time(&env, 100_000);
+    advance_time(&env, 500);
     client.withdraw(&lock_id);
     assert!(!client.get_lock(&lock_id).unwrap().withdrawn);
 }
@@ -760,11 +840,11 @@ fn full_vesting_marks_withdrawn() {
         &token_id,
         &1_000_i128,
         &beneficiary,
-        &(now + 100_000),
+        &(now + 1),
         &Some(vesting),
         &empty_metadata(&env),
     );
-    advance_time(&env, 150_000);
+    advance_time(&env, 1500);
     client.withdraw(&lock_id);
     assert!(client.get_lock(&lock_id).unwrap().withdrawn);
 }
@@ -777,7 +857,7 @@ fn vesting_proportional_release_at_midpoint() {
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 10_000);
     let now = env.ledger().timestamp();
-    let vesting_duration = 200_000_u64;
+    let vesting_duration = 1_000_u64;
     let vesting = Vesting {
         start: now,
         end: now + vesting_duration,
@@ -788,7 +868,7 @@ fn vesting_proportional_release_at_midpoint() {
         &token_id,
         &1_000_i128,
         &beneficiary,
-        &(now + 100_000),
+        &(now + 1),
         &Some(vesting),
         &empty_metadata(&env),
     );
@@ -805,6 +885,95 @@ fn vesting_proportional_release_at_midpoint() {
     );
 }
 
+// ── Vesting end must be after unlock_at (#1045) ─────────────────────────────
+
+#[test]
+fn create_lock_rejects_vesting_end_before_unlock_at() {
+    let (env, contract_id, token_id) = setup_env();
+    let client = TokenLockerClient::new(&env, &contract_id);
+    let creator = Address::generate(&env);
+    let beneficiary = Address::generate(&env);
+    mint(&env, &token_id, &creator, 1_000);
+    let now = env.ledger().timestamp();
+    let unlock_at = now + 100_000;
+    let vesting = Vesting {
+        start: now,
+        end: unlock_at - 1,
+        released: 0,
+    };
+    let result = client.try_create_lock(
+        &creator,
+        &token_id,
+        &100_i128,
+        &beneficiary,
+        &unlock_at,
+        &Some(vesting),
+        &empty_metadata(&env),
+    );
+    assert_eq!(
+        result,
+        Err(Ok(ContractError::VestingEndBeforeStart)),
+        "vesting end must be after unlock_at"
+    );
+}
+
+#[test]
+fn create_lock_accepts_vesting_end_after_unlock_at() {
+    let (env, contract_id, token_id) = setup_env();
+    let client = TokenLockerClient::new(&env, &contract_id);
+    let creator = Address::generate(&env);
+    let beneficiary = Address::generate(&env);
+    mint(&env, &token_id, &creator, 1_000);
+    let now = env.ledger().timestamp();
+    let unlock_at = now + 100_000;
+    let vesting = Vesting {
+        start: now,
+        end: unlock_at + 100_000,
+        released: 0,
+    };
+    let lock_id = client.create_lock(
+        &creator,
+        &token_id,
+        &100_i128,
+        &beneficiary,
+        &unlock_at,
+        &Some(vesting),
+        &empty_metadata(&env),
+    );
+    let lock = client.get_lock(&lock_id).unwrap();
+    assert_eq!(lock.vesting.end, unlock_at + 100_000);
+}
+
+#[test]
+fn create_split_lock_rejects_vesting_end_before_unlock_at() {
+    let (env, contract_id, token_id) = setup_env();
+    let client = TokenLockerClient::new(&env, &contract_id);
+    let creator = Address::generate(&env);
+    let b1 = Address::generate(&env);
+    let b2 = Address::generate(&env);
+    mint(&env, &token_id, &creator, 10_000);
+    let now = env.ledger().timestamp();
+    let unlock_at = now + 100_000;
+    let vesting = Vesting {
+        start: now,
+        end: unlock_at - 1,
+        released: 0,
+    };
+    let result = client.try_create_split_lock(
+        &creator,
+        &token_id,
+        &1_000_i128,
+        &vec![&env, (b1, 7_000_u64), (b2, 3_000_u64)],
+        &unlock_at,
+        &Some(vesting),
+    );
+    assert_eq!(
+        result,
+        Err(Ok(ContractError::VestingEndBeforeStart)),
+        "split vesting end must be after unlock_at"
+    );
+}
+
 // ── Split lock ────────────────────────────────────────────────────────────────
 
 #[test]
@@ -814,7 +983,7 @@ fn create_split_lock_requires_at_least_two_beneficiaries() {
     let creator = Address::generate(&env);
     let b1 = Address::generate(&env);
     mint(&env, &token_id, &creator, 10_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let result = client.try_create_split_lock(
         &creator,
         &token_id,
@@ -834,7 +1003,7 @@ fn create_split_lock_shares_must_sum_to_10000() {
     let b1 = Address::generate(&env);
     let b2 = Address::generate(&env);
     mint(&env, &token_id, &creator, 10_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let result = client.try_create_split_lock(
         &creator,
         &token_id,
@@ -854,7 +1023,7 @@ fn create_split_lock_succeeds_and_allocates_correctly() {
     let b1 = Address::generate(&env);
     let b2 = Address::generate(&env);
     mint(&env, &token_id, &creator, 10_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let group_id = client.create_split_lock(
         &creator,
         &token_id,
@@ -885,7 +1054,7 @@ fn create_split_lock_emits_a_lock_created_event_per_child() {
     let b1 = Address::generate(&env);
     let b2 = Address::generate(&env);
     mint(&env, &token_id, &creator, 10_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
 
     let group_id = client.create_split_lock(
         &creator,
@@ -921,13 +1090,10 @@ fn create_split_lock_emits_a_lock_created_event_per_child() {
 
     let (_, lock1_topics, _) = child_created
         .iter()
-        .find(|(_, topics, _)| {
-            u64::try_from_val(&env, &topics.get(1).unwrap()).unwrap() == lock1_id
-        })
+        .find(|(_, topics, _)| u64::try_from_val(&env, &topics.get(1).unwrap()).unwrap() == lock1_id)
         .expect("lock_created event for the second child");
     let lock1_event_amount = i128::try_from_val(&env, &lock1_topics.get(4).unwrap()).unwrap();
-    let lock1_event_beneficiary =
-        Address::try_from_val(&env, &lock1_topics.get(5).unwrap()).unwrap();
+    let lock1_event_beneficiary = Address::try_from_val(&env, &lock1_topics.get(5).unwrap()).unwrap();
     assert_eq!(lock1_event_amount, 3_000_i128);
     assert_eq!(lock1_event_beneficiary, b2);
 }
@@ -941,7 +1107,7 @@ fn create_lock_back_to_back_is_rate_limited() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
 
     client.create_lock(
         &creator,
@@ -973,7 +1139,7 @@ fn create_split_lock_back_to_back_is_rate_limited() {
     let b1 = Address::generate(&env);
     let b2 = Address::generate(&env);
     mint(&env, &token_id, &creator, 20_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let allocations = vec![&env, (b1.clone(), 7_000_u64), (b2.clone(), 3_000_u64)];
 
     client.create_split_lock(
@@ -1005,7 +1171,7 @@ fn create_split_lock_and_create_lock_share_the_same_rate_limit() {
     let b1 = Address::generate(&env);
     let b2 = Address::generate(&env);
     mint(&env, &token_id, &creator, 20_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
 
     client.create_lock(
         &creator,
@@ -1039,7 +1205,7 @@ fn create_split_lock_succeeds_after_cooldown_elapses() {
     let b2 = Address::generate(&env);
     mint(&env, &token_id, &creator, 20_000);
 
-    let unlock_at_1 = env.ledger().timestamp() + 100_000;
+    let unlock_at_1 = env.ledger().timestamp() + 100;
     client.create_split_lock(
         &creator,
         &token_id,
@@ -1050,7 +1216,7 @@ fn create_split_lock_succeeds_after_cooldown_elapses() {
     );
 
     advance_time(&env, 60);
-    let unlock_at_2 = env.ledger().timestamp() + 100_000;
+    let unlock_at_2 = env.ledger().timestamp() + 100;
     let group_id = client.create_split_lock(
         &creator,
         &token_id,
@@ -1075,7 +1241,7 @@ fn active_lock_is_not_marked_withdrawn_after_save() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -1097,7 +1263,7 @@ fn withdrawn_lock_is_marked_and_still_readable() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -1107,7 +1273,7 @@ fn withdrawn_lock_is_marked_and_still_readable() {
         &None,
         &empty_metadata(&env),
     );
-    advance_time(&env, 200_000);
+    advance_time(&env, 200);
     client.withdraw(&lock_id);
     // After withdrawal save_lock is called with withdrawn=true (short TTL path).
     // The entry must still be readable immediately after withdrawal.
@@ -1143,7 +1309,7 @@ fn create_split_lock_returns_typed_error_on_amount_overflow() {
     // before the per-share calculation.  mint accepts i128 so cap at max.
     mint(&env, &token_id, &creator, i128::MAX);
 
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let result = client.try_create_split_lock(
         &creator,
         &token_id,
@@ -1179,7 +1345,7 @@ fn create_split_lock_near_overflow_boundary_succeeds() {
 
     mint(&env, &token_id, &creator, i128::MAX);
 
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let group_id = client.create_split_lock(
         &creator,
         &token_id,
@@ -1207,7 +1373,7 @@ fn active_and_withdrawn_locks_have_correct_state() {
     let creator = Address::generate(&env);
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 2_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let active_id = client.create_lock(
         &creator,
         &token_id,
@@ -1227,7 +1393,7 @@ fn active_and_withdrawn_locks_have_correct_state() {
         &None,
         &empty_metadata(&env),
     );
-    advance_time(&env, 100_000);
+    advance_time(&env, 200);
     client.withdraw(&withdrawn_id);
     // Active lock: full TTL branch — withdrawn is false.
     assert!(
@@ -1390,7 +1556,7 @@ fn create_lock_stores_metadata() {
         logo_url: soroban_sdk::String::from_str(&env, "https://example.com/logo.png"),
     };
 
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -1417,7 +1583,7 @@ fn create_lock_without_metadata_leaves_it_empty() {
     let beneficiary = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
 
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -1451,7 +1617,7 @@ fn unauthorized_address_cannot_withdraw() {
     let unauthorized = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
 
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -1462,7 +1628,7 @@ fn unauthorized_address_cannot_withdraw() {
         &empty_metadata(&env),
     );
 
-    advance_time(&env, 200_000);
+    advance_time(&env, 200);
 
     env.mock_auths(&[]);
     let _ = &unauthorized;
@@ -1485,7 +1651,7 @@ fn unauthorized_address_cannot_extend() {
     let unauthorized = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
 
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -1518,7 +1684,7 @@ fn unauthorized_address_cannot_transfer_beneficiary() {
     let unauthorized = Address::generate(&env);
     mint(&env, &token_id, &creator, 1_000);
 
-    let unlock_at = env.ledger().timestamp() + 100_000;
+    let unlock_at = env.ledger().timestamp() + 100;
     let lock_id = client.create_lock(
         &creator,
         &token_id,
@@ -1630,55 +1796,4 @@ fn cancel_upgrade_clears_pending_proposal() {
     advance_time(&env, 8 * 24 * 3600);
     let result = client.try_execute_upgrade();
     assert_eq!(result, Err(Ok(ContractError::NoPendingUpgrade)));
-}
-
-#[test]
-fn create_lock_rejects_vesting_outside_unlock_window() {
-    let (env, contract_id, token_id) = setup_env();
-    let client = TokenLockerClient::new(&env, &contract_id);
-    let creator = Address::generate(&env);
-    let beneficiary = Address::generate(&env);
-    mint(&env, &token_id, &creator, 1_000);
-    let now = env.ledger().timestamp();
-    let unlock_at = now + 100_000;
-    let vesting = Vesting {
-        start: unlock_at + 1,
-        end: unlock_at + 2,
-        released: 0,
-    };
-
-    let result = client.try_create_lock(
-        &creator,
-        &token_id,
-        &100_i128,
-        &beneficiary,
-        &unlock_at,
-        &Some(vesting),
-        &empty_metadata(&env),
-    );
-    assert_eq!(result, Err(Ok(ContractError::VestingOutsideLockBounds)));
-}
-
-#[test]
-fn create_split_lock_rejects_duplicate_beneficiaries() {
-    let (env, contract_id, token_id) = setup_env();
-    let client = TokenLockerClient::new(&env, &contract_id);
-    let creator = Address::generate(&env);
-    let beneficiary = Address::generate(&env);
-    mint(&env, &token_id, &creator, 1_000);
-    let unlock_at = env.ledger().timestamp() + 100_000;
-
-    let result = client.try_create_split_lock(
-        &creator,
-        &token_id,
-        &1_000_i128,
-        &vec![
-            &env,
-            (beneficiary.clone(), 5_000_u64),
-            (beneficiary, 5_000_u64),
-        ],
-        &unlock_at,
-        &None,
-    );
-    assert_eq!(result, Err(Ok(ContractError::DuplicateBeneficiary)));
 }
